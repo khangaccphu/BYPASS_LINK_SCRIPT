@@ -6,7 +6,7 @@
 // @match        https://*.link4m.net/*
 // @match        https://*.link4m.com/*
 // @match        https://link4m.org/*
-// @require      https://raw.githubusercontent.com/khangaccphu/BYPASS_LINK_SCRIPT/refs/heads/main/bypass_link4m.js
+// @require      https://raw.githubusercontent.com/khangaccphu/BYPASS_LINK_SCRIPT/refs/heads/main/bypass_link4m_v2.js
 // @grant        GM_xmlhttpRequest
 // @grant        GM.xmlHttpRequest
 // @grant        GM_getValue
