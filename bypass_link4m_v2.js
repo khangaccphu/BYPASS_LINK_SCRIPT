@@ -1855,10 +1855,6 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
       <input class="url" id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Nhập URL (vd: example.com)" disabled>
     </div>
     <button class="go" id="go" type="submit" disabled>Bắt đầu</button>
-    <div class="links">
-      <button class="lbtn store" id="btnStore" type="button">My Store</button>
-      <button class="lbtn server" id="btnServer" type="button">My Server</button>
-    </div>
   </form>
   <div class="result" id="result">
     <div class="rtag">✓ URL của bạn</div>
@@ -1884,8 +1880,6 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
     ui.input = shadow.getElementById("url");
     ui.go = shadow.getElementById("go");
     ui.urlwrap = shadow.getElementById("urlwrap");
-    ui.store = shadow.getElementById("btnStore");
-    ui.server = shadow.getElementById("btnServer");
     ui.result = shadow.getElementById("result");
     ui.cdFill = shadow.getElementById("cdfill");
     ui.notice = shadow.getElementById("notice");
@@ -1914,8 +1908,6 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
       if (!u) return;
       try { window.open(u, "_blank", "noopener"); } catch {}
     });
-    ui.store.addEventListener("click", () => { try { window.open("https://robuxvien.com/home", "_blank", "noopener"); } catch {} });
-    ui.server.addEventListener("click", () => { try { window.open("https://discord.gg/rcRBbzTfqB", "_blank", "noopener"); } catch {} });
 
     setInterval(renderStatus, 250);
     togglePanel(true);
