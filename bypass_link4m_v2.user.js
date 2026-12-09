@@ -16,3 +16,4 @@
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
+// Pls đừng chỉnh sửa cái script này tôi chỉ là thak kid k14 tìm hiểu về cái nghề này chả biết mã hóa là gì
