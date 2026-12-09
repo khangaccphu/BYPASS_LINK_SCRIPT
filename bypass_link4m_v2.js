@@ -1471,11 +1471,14 @@
     /* ============================================================
    *  BUILD UI (GIAO DIỆN MỚI - NEON GLASS)
    * ============================================================ */
+    /* ============================================================
+   *  BUILD UI (NEON GLASS + DRAG)
+   * ============================================================ */
   function buildUI() {
     if (ui.root) return;
     const root = document.createElement("div");
     root.id = "l4m-bypass-host";
-    root.style.cssText = "position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;";
+    root.style.cssText = "position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;will-change:transform;";
     const shadow = root.attachShadow({ mode: "open" });
 
     const css = `
@@ -1503,12 +1506,24 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   animation: kp-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.05);
 }
+.panel.dragging {
+  animation: none !important;
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(200, 130, 255, 0.15),
+    0 0 60px rgba(217, 139, 255, 0.35);
+}
 
 /* ===== HEADER ===== */
 .head {
   display: flex; align-items: center; gap: 10px;
   padding: 16px 18px 12px;
+  cursor: move;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
+.head.dragging { cursor: grabbing; }
 .logo {
   flex: none; width: 38px; height: 38px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
@@ -1516,8 +1531,9 @@
   color: #0a0612;
   background: linear-gradient(135deg, #d98bff, #ff6ec7);
   box-shadow: 0 0 18px rgba(217, 139, 255, 0.55), inset 0 1px 0 rgba(255,255,255,0.4);
+  pointer-events: none;
 }
-.titlewrap { flex: 1; min-width: 0; }
+.titlewrap { flex: 1; min-width: 0; pointer-events: none; }
 .title {
   font-size: 15px; font-weight: 800; letter-spacing: 0.2px;
   background: linear-gradient(135deg, #f5e8ff, #d98bff);
@@ -1681,35 +1697,6 @@
 .go:active:not(:disabled) { transform: scale(0.98); }
 .go:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 
-/* ===== LINKS ROW ===== */
-.links { display: flex; gap: 10px; width: 100%; }
-.lbtn {
-  flex: 1; min-height: 44px; border-radius: 13px;
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: center; gap: 7px;
-  font-size: 13px; font-weight: 800; letter-spacing: 0.3px;
-  transition: transform 0.12s, filter 0.15s, background 0.15s, border-color 0.15s;
-}
-.lbtn:active { transform: scale(0.97); }
-.lbtn.store {
-  background: rgba(255, 110, 199, 0.08);
-  border: 1px solid rgba(255, 110, 199, 0.3);
-  color: #ffb8e0;
-}
-.lbtn.store:hover {
-  background: rgba(255, 110, 199, 0.16);
-  border-color: rgba(255, 110, 199, 0.55);
-}
-.lbtn.server {
-  background: rgba(160, 120, 255, 0.08);
-  border: 1px solid rgba(160, 120, 255, 0.32);
-  color: #cdb8ff;
-}
-.lbtn.server:hover {
-  background: rgba(160, 120, 255, 0.16);
-  border-color: rgba(160, 120, 255, 0.55);
-}
-
 /* ===== RESULT ===== */
 .result {
   margin: 0 18px 16px;
@@ -1803,7 +1790,6 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
   .inputrow { padding: 13px 16px 15px; }
   .url { font-size: 16px; padding: 12px 0; }
   .go { min-height: 48px; font-size: 14.5px; }
-  .lbtn { min-height: 46px; }
   .notice { margin: 11px 16px 0; }
   .result { margin: 0 16px 14px; }
   .rbtn { min-height: 46px; }
@@ -1811,7 +1797,7 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
 @media (pointer: coarse) {
   .url { font-size: 16px; }
   .min { width: 34px; height: 34px; }
-  .rbtn, .lbtn { min-height: 46px; }
+  .rbtn { min-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .panel, .fab, .result.on, .notice.on { animation: none; }
@@ -1831,13 +1817,14 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
     const html = `
 <style>${css}</style>
 <div class="panel" id="panel">
-  <div class="head">
+  <div class="head" id="head">
     <div class="logo">K</div>
     <div class="titlewrap">
       <div class="title">KhangMods (Bypass link)</div>
       <div class="sub">NEON EDITION</div>
     </div>
     <span class="ver"${version ? "" : ' style="display:none"'}>v${version}</span>
+    <button class="min" id="btnReset" title="Về vị trí mặc định">⟲</button>
     <button class="min" id="btnMin" title="Thu nhỏ">−</button>
   </div>
   <div class="status" id="status">
@@ -1908,6 +1895,107 @@ button:focus-visible { outline: 2px solid #d98bff; outline-offset: 2px; }
       if (!u) return;
       try { window.open(u, "_blank", "noopener"); } catch {}
     });
+
+    /* ===== DRAG PANEL ===== */
+    (function setupDrag() {
+      const STORE_KEY = "_khangmods_gui_pos";
+      const panel = ui.panel;
+      const head = shadow.getElementById("head");
+      if (!panel || !head) return;
+
+      let dragging = false;
+      let startX = 0, startY = 0;
+      let origLeft = 0, origTop = 0;
+      let ptrId = null;
+
+      function applyPosition(left, top) {
+        root.style.left = "0";
+        root.style.top = "0";
+        root.style.bottom = "auto";
+        root.style.transform = "none";
+        const maxL = Math.max(0, window.innerWidth - 80);
+        const maxT = Math.max(0, window.innerHeight - 80);
+        left = Math.max(0, Math.min(left, maxL));
+        top = Math.max(0, Math.min(top, maxT));
+        root.style.left = left + "px";
+        root.style.top = top + "px";
+      }
+
+      function savePosition() {
+        try {
+          if (typeof GM_setValue === "function") {
+            const r = root.getBoundingClientRect();
+            GM_setValue(STORE_KEY, { left: Math.round(r.left), top: Math.round(r.top) });
+          }
+        } catch {}
+      }
+
+      function resetPosition() {
+        try { if (typeof GM_setValue === "function") GM_setValue(STORE_KEY, null); } catch {}
+        root.style.left = "50%";
+        root.style.top = "";
+        root.style.bottom = "calc(16px + env(safe-area-inset-bottom))";
+        root.style.transform = "translateX(-50%)";
+      }
+
+      // Khôi phục vị trí đã lưu
+      try {
+        if (typeof GM_getValue === "function") {
+          const saved = GM_getValue(STORE_KEY, null);
+          if (saved && typeof saved === "object" && isFinite(saved.left) && isFinite(saved.top)) {
+            applyPosition(saved.left, saved.top);
+          }
+        }
+      } catch {}
+
+      function onDown(e) {
+        if (e.target && e.target.closest && e.target.closest("button")) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        dragging = true;
+        ptrId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        const r = root.getBoundingClientRect();
+        origLeft = r.left;
+        origTop = r.top;
+        panel.classList.add("dragging");
+        head.classList.add("dragging");
+        try { head.setPointerCapture(ptrId); } catch {}
+        e.preventDefault();
+      }
+      function onMove(e) {
+        if (!dragging || (ptrId !== null && e.pointerId !== ptrId)) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        applyPosition(origLeft + dx, origTop + dy);
+        e.preventDefault();
+      }
+      function onUp(e) {
+        if (!dragging) return;
+        if (ptrId !== null && e.pointerId !== undefined && e.pointerId !== ptrId) return;
+        dragging = false;
+        try { head.releasePointerCapture(ptrId); } catch {}
+        ptrId = null;
+        panel.classList.remove("dragging");
+        head.classList.remove("dragging");
+        savePosition();
+      }
+
+      head.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onMove, { passive: false });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+
+      window.addEventListener("resize", () => {
+        const r = root.getBoundingClientRect();
+        if (r.right > window.innerWidth || r.bottom > window.innerHeight) {
+          applyPosition(r.left, r.top);
+        }
+      });
+
+      const btnReset = shadow.getElementById("btnReset");
+      if (btnReset) btnReset.addEventListener("click", resetPosition);
+    })();
 
     setInterval(renderStatus, 250);
     togglePanel(true);
