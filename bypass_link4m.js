@@ -1579,7 +1579,7 @@ button:focus-visible { outline: 2px solid #6fd8f5; outline-offset: 2px; }
   </div>
   <div class="notice" id="notice">
     <span class="nico">🔓</span>
-    <span class="ntx">Hãy giải reCaptcha…</span>
+    <span class="ntx">Ditme giải reCaptcha đê…</span>
   </div>
   <form class="inputrow" id="iform" novalidate>
     <div class="urlwrap" id="urlwrap">
