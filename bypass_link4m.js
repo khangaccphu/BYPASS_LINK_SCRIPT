@@ -1568,7 +1568,7 @@ button:focus-visible { outline: 2px solid #6fd8f5; outline-offset: 2px; }
 <style>${css}</style>
 <div class="panel" id="panel">
   <div class="head">
-    <span class="title">Link4m (Bypass)</span>
+    <span class="title">KhangMods (Bypass link)</span>
     <span class="ver"${version ? "" : ' style="display:none"'}>v${version}</span>
     <button class="min" id="btnMin" title="Thu nhỏ">−</button>
   </div>
@@ -1601,7 +1601,7 @@ button:focus-visible { outline: 2px solid #6fd8f5; outline-offset: 2px; }
     </div>
   </div>
 </div>
-<button class="fab" id="fab" title="Mở Link4m (Bypass)" aria-label="Mở Link4m (Bypass)"></button>
+<button class="fab" id="fab" title="Mở KhangMods (Bypass link)" aria-label="Mở KhangMods (Bypass link)"></button>
 `;
 
     shadow.innerHTML = html;
