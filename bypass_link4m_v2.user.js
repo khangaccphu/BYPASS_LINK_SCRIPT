@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Bypass link4m 1.2
-// @version      1.2
+// @version      111111
 // @match        https://link4m.net/*
 // @match        https://link4m.com/*
 // @match        https://*.link4m.net/*
