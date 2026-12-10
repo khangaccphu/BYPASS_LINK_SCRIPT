@@ -207,10 +207,44 @@
   }
 
   /* ============================================================
-   *   / ONLINE
+   *  WAIT / ONLINE
    * ============================================================ */
-    function waitWithCountdown(ms, label) {
-    return Promise.resolve(); 
+  function waitWithCountdown(ms, label) {
+    let id = null;
+    if (label) {
+      id = "cd" + (++countdownSeq);
+      countdowns[id] = { label, end: Date.now() + ms, dur: Math.max(1, ms) };
+    }
+    return new Promise((resolve) => {
+      let deadline = Date.now() + ms;
+      let done = false;
+      let timer = null;
+      function finish() {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        document.removeEventListener("visibilitychange", onResume);
+        window.removeEventListener("focus", onResume);
+        resolve();
+      }
+      function tick() {
+        if (done) return;
+        const remain = deadline - Date.now();
+        if (remain <= 0) return finish();
+        timer = setTimeout(tick, Math.min(remain, 250));
+      }
+      function onResume() {
+        if (done || document.hidden) return;
+        if (timer) { clearTimeout(timer); timer = null; }
+        tick();
+      }
+      document.addEventListener("visibilitychange", onResume);
+      window.addEventListener("focus", onResume);
+      tick();
+    }).then((v) => {
+      if (id) delete countdowns[id];
+      return v;
+    });
   }
 
   function waitForOnline(ms) {
